@@ -1,0 +1,23 @@
+@import url("tokens.css");
+
+:root { font-family: var(--font); line-height: 1.5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); padding: clamp(1rem, 5vw, 3rem); }
+.account { max-width: 34rem; margin-inline: auto; background: var(--surface); border-radius: 1.25rem; padding: clamp(1.25rem, 5vw, 2.5rem); }
+.wordmark { display: inline-block; font-weight: 750; text-decoration: none; }
+.account-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.account-theme { width: 2.75rem; display: inline-grid; place-items: center; padding: 0; border-color: var(--border); background: var(--surface); color: var(--accent); }
+.account-theme svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+h1 { line-height: 1.1; text-wrap: balance; margin-block: 1.25rem 1rem; }
+p { color: var(--muted); }
+a { color: var(--accent); text-underline-offset: .2em; }
+form { display: grid; gap: 1rem; margin-block: 1.25rem; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, button { min-height: 2.75rem; font: inherit; border-radius: .625rem; padding: .5rem .75rem; }
+input { width: 100%; border: 1px solid var(--border); background: var(--surface); }
+button { border: 1px solid transparent; background: var(--accent); color: var(--on-accent); font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .75; cursor: progress; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.validation-summary-valid { display: none; }
+.validation-summary-errors { color: var(--danger); }
+code { overflow-wrap: anywhere; }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — MedPortal</title>
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true" defer></script>
+    <script src="~/js/account.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <main id="main" class="account">
+        <div class="account-top">
+            <a href="/" class="wordmark">MedPortal</a>
+            <button class="account-theme" type="button" data-theme-toggle aria-label="Переключить цветовую тему">
+                <svg aria-hidden="true"><use href="/icons.svg#theme"></use></svg>
+            </button>
+        </div>
+        @RenderBody()
+    </main>
+</body>
+</html>

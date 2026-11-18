@@ -1,0 +1,81 @@
+@{
+    var route = ViewContext.ActionDescriptor.RouteValues["page"];
+    var isAdmin = User.IsInRole(PortalRoles.Admin);
+    var isDoctor = User.IsInRole(PortalRoles.Doctor);
+    var role = isAdmin ? "Администрирование" : isDoctor ? "Кабинет врача" : "Кабинет пациента";
+    (string Route, string Label, string Icon)[] items = isAdmin
+        ? [("/Admin/Index", "Обзор", "home"), ("/Admin/Users", "Пользователи", "users"),
+           ("/Admin/Doctors", "Врачи", "heart"), ("/Admin/Schedule", "Расписание", "calendar"),
+           ("/Admin/Audit", "Аудит", "shield")]
+        : isDoctor
+        ? [("/Doctor/Index", "Обзор", "home"), ("/Doctor/Schedule", "Расписание", "calendar"),
+           ("/Doctor/Patients", "Пациенты", "users"), ("/Messages", "Сообщения", "message")]
+        : [("/Patient/Index", "Главная", "home"), ("/Patient/Appointments", "Мои приёмы", "calendar"),
+           ("/Patient/Record", "Медкарта", "record"), ("/Patient/Labs", "Анализы", "lab"),
+           ("/Patient/Prescriptions", "Рецепты", "pill"), ("/Messages", "Сообщения", "message")];
+}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — MedPortal</title>
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true" defer></script>
+    <script src="~/js/portal.js" asp-append-version="true" defer></script>
+</head>
+<body class="workspace">
+    <a class="skip" href="#main">К содержанию</a>
+    <aside class="rail">
+        <a class="brand" asp-page="@items[0].Route">
+            <span class="brand-mark"><svg aria-hidden="true"><use href="/icons.svg#pulse"></use></svg></span>
+            <span>MedPortal</span>
+        </a>
+        <nav class="nav" aria-label="Разделы">
+            @foreach (var item in items)
+            {
+                var active = route == item.Route || (route == "/Patient/Booking" && item.Route == "/Patient/Appointments")
+                    || (route == "/Doctor/Visit" && item.Route == "/Doctor/Schedule");
+                <a asp-page="@item.Route" class="@(active ? "active" : null)" aria-current="@(active ? "page" : null)">
+                    <svg aria-hidden="true"><use href="@($"/icons.svg#{item.Icon}")"></use></svg>@item.Label
+                </a>
+            }
+        </nav>
+        <div class="rail-end">
+            <a asp-page="/Index" asp-route-settings="true"><svg aria-hidden="true"><use href="/icons.svg#settings"></use></svg> Учётная запись</a>
+            <form method="post" asp-page="/Account/Logout">
+                <button class="rail-exit"><svg aria-hidden="true"><use href="/icons.svg#logout"></use></svg> Выйти</button>
+            </form>
+        </div>
+    </aside>
+    <div class="workspace-body">
+        <header class="topbar">
+            <div class="top-title">@role</div>
+            <div class="top-actions">
+                <button class="icon-button" type="button" data-theme-toggle aria-label="Переключить цветовую тему">
+                    <svg aria-hidden="true"><use href="/icons.svg#theme"></use></svg>
+                </button>
+                <a class="icon-button" asp-page="/Index" asp-route-settings="true" aria-label="Учётная запись">
+                    <svg aria-hidden="true"><use href="/icons.svg#users"></use></svg>
+                </a>
+            </div>
+        </header>
+        <main class="content" id="main" tabindex="-1">
+            <div id="portal-loading" class="portal-loading" hidden role="status">
+                <span class="visually-hidden">Загрузка</span>
+                <div class="skeleton" aria-hidden="true"></div>
+                <div class="skeleton" aria-hidden="true"></div>
+                <div class="skeleton" aria-hidden="true"></div>
+            </div>
+            @if (TempData["Toast"] is string notice)
+            {
+                <div class="toast" role="status">
+                    <svg aria-hidden="true"><use href="/icons.svg#check"></use></svg>
+                    @notice <button type="button" data-dismiss-toast aria-label="Закрыть уведомление">×</button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+@page
+@model DoctorScheduleModel
+@{ ViewData["Title"] = "Расписание врача"; }
+<header class="page-head"><div><h1>Расписание</h1><p>Время указано для @ClinicTime.ZoneId.</p></div></header>
+<div class="grid-two">
+    <section class="card">
+        <h2>Записи пациентов</h2>
+        @if (Model.Appointments.Count == 0) { <p class="empty">Записей пока нет.</p> }
+        <ul class="line-list">
+        @foreach (var item in Model.Appointments)
+        {
+            <li class="row">
+                <div><a class="row-title" asp-page="Visit" asp-route-id="@item.Id">@item.Person</a>
+                <time class="subline">@ClinicTime.DateTimeLabel(item.Start)–@ClinicTime.Time(item.End)</time></div>
+                <span class="pill @(item.Status == AppointmentStatus.Booked ? null : "neutral")">@PortalLabels.Appointment(item.Status)</span>
+            </li>
+        }
+        </ul>
+    </section>
+    <section class="card">
+        <h2>Слоты расписания</h2>
+        @if (Model.Slots.Count == 0) { <p class="empty">Администратор пока не добавил слоты.</p> }
+        <ul class="line-list">
+        @foreach (var slot in Model.Slots)
+        {
+            <li class="row"><time>@ClinicTime.DateTimeLabel(slot.Start)–@ClinicTime.Time(slot.End)</time>
+            <span class="pill @(slot.IsOccupied || !slot.IsOpen || slot.Start <= ClinicTime.Now ? "neutral" : null)">@(slot.IsOccupied ? "Есть запись" : slot.Start <= ClinicTime.Now ? "Прошёл" : slot.IsOpen ? "Свободен" : "Закрыт")</span></li>
+        }
+        </ul>
+    </section>
+</div>

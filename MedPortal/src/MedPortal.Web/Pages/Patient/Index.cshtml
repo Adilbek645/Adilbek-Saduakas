@@ -1,0 +1,83 @@
+@page
+@model PatientHomeModel
+@{
+    ViewData["Title"] = "Кабинет пациента";
+    var next = Model.Data.Upcoming.FirstOrDefault();
+}
+<div class="page-head"><h1>Мой кабинет</h1></div>
+<div class="stack">
+    <section class="hero" aria-labelledby="next-visit">
+        <div>
+            <h2 id="next-visit">@(next is null ? "Предстоящих приёмов нет" : "Ближайший приём")</h2>
+            @if (next is not null)
+            {
+                <p><strong>@next.Person</strong><span class="subline">@next.Specialty</span></p>
+            }
+            else
+            {
+                <p class="muted">Выберите специалиста и удобное время.</p>
+            }
+            <a class="button" asp-page="Booking"><svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg>Записаться на приём</a>
+        </div>
+        @if (next is not null)
+        {
+            <div class="hero-date">
+                <svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg>
+                <time datetime="@next.Start.ToString("O")">
+                    <strong>@ClinicTime.Day(next.Start)</strong>
+                    <span>@ClinicTime.Time(next.Start)–@ClinicTime.Time(next.End)</span>
+                </time>
+            </div>
+        }
+    </section>
+    @if (Model.Data.Upcoming.Count > 1)
+    {
+        <section class="card">
+            <div class="card-header"><h2>Другие предстоящие приёмы</h2><a class="inline-link" asp-page="Appointments">Все приёмы <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a></div>
+            <ul class="line-list">
+                @foreach (var item in Model.Data.Upcoming.Skip(1))
+                {
+                    <li class="row"><span class="row-title">@item.Person</span><time>@ClinicTime.DateTimeLabel(item.Start)</time></li>
+                }
+            </ul>
+        </section>
+    }
+    <div class="grid-two">
+        <section class="card">
+            <div class="card-header"><h2>Последние анализы</h2><a class="inline-link" asp-page="Labs">Все анализы <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a></div>
+            @if (Model.Data.Labs.Count == 0)
+            {
+                <p class="empty">Результаты появятся, когда врач их добавит.</p>
+            }
+            else
+            {
+                <ul class="line-list">
+                @foreach (var item in Model.Data.Labs)
+                {
+                    var deviations = item.Report.Readings.Count(r => r.GetFlag() is ReferenceFlag.AboveRange or ReferenceFlag.BelowRange);
+                    <li class="row">
+                        <div><span class="row-title">@item.Report.Name</span><time class="subline">@ClinicTime.Date(item.ReportedAt)</time></div>
+                        @if (deviations > 0) { <span class="pill warning nums">Вне референса: @deviations</span> }
+                    </li>
+                }
+                </ul>
+            }
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>Действующие рецепты</h2><a class="inline-link" asp-page="Prescriptions">Все рецепты <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a></div>
+            @if (Model.Data.Prescriptions.Count == 0)
+            {
+                <p class="empty">Действующих рецептов пока нет.</p>
+            }
+            else
+            {
+                <ul class="line-list">
+                @foreach (var item in Model.Data.Prescriptions)
+                {
+                    <li><span class="row-title">@item.Directions.Medication</span><span class="subline">@item.Directions.Dose · @item.Directions.Frequency</span></li>
+                }
+                </ul>
+            }
+        </section>
+    </div>
+</div>

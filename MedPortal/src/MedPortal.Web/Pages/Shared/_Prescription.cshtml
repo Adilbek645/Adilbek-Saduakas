@@ -1,0 +1,23 @@
+@model PrescriptionView
+<article class="card">
+    <header class="card-header">
+        <h2>@Model.Directions.Medication</h2>
+        <span class="pill @(!Model.Active ? "neutral" : null)">
+            @(Model.RevokedAt is not null ? "Отозван" : Model.Active ? "Действует" : Model.StartsAt > ClinicTime.Now ? "Запланирован" : "Завершён")
+        </span>
+    </header>
+    <dl class="details-grid">
+        <div><dt>Дозировка</dt><dd>@Model.Directions.Dose</dd></div>
+        <div><dt>Способ применения</dt><dd>@Model.Directions.Route</dd></div>
+        <div><dt>Частота</dt><dd>@Model.Directions.Frequency</dd></div>
+        <div><dt>Начало действия</dt><dd><time>@ClinicTime.DateTimeLabel(Model.StartsAt)</time></dd></div>
+        @if (Model.EndsAt is { } end)
+        {
+            <div><dt>Окончание действия</dt><dd><time>@ClinicTime.DateTimeLabel(end)</time></dd></div>
+        }
+    </dl>
+    @if (!string.IsNullOrWhiteSpace(Model.Directions.Instructions))
+    {
+        <p class="pre-line">@Model.Directions.Instructions</p>
+    }
+</article>

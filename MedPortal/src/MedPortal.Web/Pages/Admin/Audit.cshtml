@@ -1,0 +1,39 @@
+@page
+@model AdminAuditModel
+@{ ViewData["Title"] = "Журнал доступа"; }
+<header class="page-head"><div><h1>Журнал доступа</h1><p>До 250 последних событий по выбранным фильтрам.</p></div></header>
+<div class="stack">
+    <form class="card form-row" method="get">
+        <label>Ресурс <select asp-for="Resource"><option value="">Все ресурсы</option>
+            @foreach (var item in Enum.GetValues<AuditResource>()) { <option value="@item">@PortalLabels.Resource(item)</option> }
+        </select></label>
+        <label>Итог <select asp-for="Outcome"><option value="">Все события</option><option value="Allowed">Разрешено</option><option value="Denied">Отказано</option></select></label>
+        <button class="button secondary">Показать события</button>
+    </form>
+    <section class="card">
+        @if (Model.Items.Count == 0) { <p class="empty">Событий по этим параметрам нет.</p> }
+        else
+        {
+            <div class="table-wrap" tabindex="0" role="region" aria-label="События аудита">
+                <table class="table">
+                    <thead><tr><th scope="col">Дата и время</th><th scope="col">Кто</th><th scope="col">Действие</th><th scope="col">Ресурс</th><th scope="col">Итог</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="metric"><time datetime="@item.At.ToString("O")">@ClinicTime.DateTimeLabel(item.At)</time></td>
+                            <td>@item.Actor</td>
+                            <td>@PortalLabels.Action(item.Action)</td>
+                            <td>@PortalLabels.Resource(item.Resource)
+                                @if (item.ResourceId is { } id) { <code class="subline audit-id">@id</code> }
+                                @if (item.PatientId is { } patient) { <span class="subline">Пациент <code class="audit-id">@patient</code></span> }
+                            </td>
+                            <td><span class="pill @(item.Outcome == AuditOutcome.Denied ? "warning" : null)">@(item.Outcome == AuditOutcome.Allowed ? "Разрешено" : "Отказано")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

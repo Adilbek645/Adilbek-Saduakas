@@ -1,0 +1,117 @@
+@page "{id:guid}"
+@model DoctorVisitModel
+@{ ViewData["Title"] = "Приём пациента"; }
+<header class="page-head">
+    <div><a class="inline-link" asp-page="Schedule">К расписанию</a><h1>Приём · @Model.Data.Appointment.Person</h1>
+    <p><time>@ClinicTime.DateTimeLabel(Model.Data.Appointment.Start)</time> · @PortalLabels.Appointment(Model.Data.Appointment.Status)</p></div>
+</header>
+<div asp-validation-summary="All" role="alert"></div>
+<div class="stack">
+    <section class="card">
+        <h2>Заключение</h2>
+        @if (Model.Data.Appointment.Start > ClinicTime.Now && Model.Data.Encounter is null)
+        {
+            <p class="empty">Заключение можно создать с начала приёма.</p>
+        }
+        else
+        {
+            <form class="form" method="post" asp-page-handler="Note" asp-route-id="@Model.Id">
+                <label>Итог приёма <textarea asp-for="Note.Summary" rows="4" maxlength="4000" required></textarea></label>
+                <label>Диагнозы <textarea asp-for="Note.Diagnoses" rows="3" aria-describedby="diagnoses-hint"></textarea></label>
+                <span id="diagnoses-hint" class="muted small">Один диагноз на строку. Код можно указать в формате «код | описание».</span>
+                <label>Назначения и план наблюдения <textarea asp-for="Note.Plan" rows="3" maxlength="4000"></textarea></label>
+                <div><button class="button">Сохранить заключение</button></div>
+            </form>
+        }
+    </section>
+    @if (Model.Data.Encounter is { } encounter)
+    {
+        <div class="grid-two">
+            <section class="card">
+                <details open="@(Model.Editing == "lab" ? "open" : null)">
+                    <summary>Добавить результаты анализа</summary>
+                    <form class="form" method="post" asp-page-handler="Lab" asp-route-id="@Model.Id">
+                        <label>Название анализа <input asp-for="Lab.Name" maxlength="200" required /></label>
+                        <div id="lab-readings" class="form">
+                            @for (var index = 0; index < Model.Lab.Rows.Count; index++)
+                            {
+                                <fieldset class="form-grid readings-grid">
+                                    <legend>Показатель @(index + 1)</legend>
+                                    <label>Название <input asp-for="Lab.Rows[index].Name" maxlength="200" /></label>
+                                    <label>Значение <input asp-for="Lab.Rows[index].Value" inputmode="decimal" maxlength="40" /></label>
+                                    <label>Единица <input asp-for="Lab.Rows[index].Unit" maxlength="40" /></label>
+                                    <label>Нижняя граница <input asp-for="Lab.Rows[index].Low" inputmode="decimal" maxlength="40" /></label>
+                                    <label>Верхняя граница <input asp-for="Lab.Rows[index].High" inputmode="decimal" maxlength="40" /></label>
+                                </fieldset>
+                            }
+                        </div>
+                        <div class="form-actions">
+                            <button class="button">Сохранить анализ</button>
+                            <button type="button" class="button secondary" data-add-reading>Добавить показатель</button>
+                        </div>
+                    </form>
+                </details>
+                <template id="reading-template">
+                    <fieldset class="form-grid readings-grid">
+                        <legend>Показатель</legend>
+                        <label>Название <input name="Lab.Rows[__index__].Name" maxlength="200" /></label>
+                        <label>Значение <input name="Lab.Rows[__index__].Value" inputmode="decimal" maxlength="40" /></label>
+                        <label>Единица <input name="Lab.Rows[__index__].Unit" maxlength="40" /></label>
+                        <label>Нижняя граница <input name="Lab.Rows[__index__].Low" inputmode="decimal" maxlength="40" /></label>
+                        <label>Верхняя граница <input name="Lab.Rows[__index__].High" inputmode="decimal" maxlength="40" /></label>
+                    </fieldset>
+                </template>
+            </section>
+            <section class="card">
+                <details open="@(Model.Editing == "rx" ? "open" : null)">
+                    <summary>Выписать рецепт</summary>
+                    <form class="form-grid" method="post" asp-page-handler="Prescription" asp-route-id="@Model.Id">
+                        <label>Препарат <input asp-for="Rx.Medication" maxlength="200" required /></label>
+                        <label>Дозировка <input asp-for="Rx.Dose" maxlength="100" required /></label>
+                        <label>Способ применения <input asp-for="Rx.Route" maxlength="100" required /></label>
+                        <label>Частота <input asp-for="Rx.Frequency" maxlength="150" required /></label>
+                        <label>Начало <input asp-for="Rx.StartsAt" type="datetime-local" required /></label>
+                        <label>Окончание <input asp-for="Rx.EndsAt" type="datetime-local" /></label>
+                        <label class="wide">Указания <textarea asp-for="Rx.Instructions" rows="2" maxlength="2000"></textarea></label>
+                        <div class="wide"><button class="button">Добавить рецепт</button></div>
+                    </form>
+                </details>
+            </section>
+        </div>
+        @foreach (var item in Model.Data.Labs)
+        {
+            <partial name="_LabReport" model="@item" />
+        }
+        @if (Model.Data.Prescriptions.Count > 0)
+        {
+            <div class="grid-two">
+                @foreach (var item in Model.Data.Prescriptions)
+                {
+                    <div class="stack">
+                        <partial name="_Prescription" model="@item" />
+                        @if (item.RevokedAt is null)
+                        {
+                            <form method="post" asp-page-handler="Revoke" asp-route-id="@Model.Id">
+                                <input type="hidden" name="prescriptionId" value="@item.Id" />
+                                <button class="button secondary small" aria-label="Отозвать рецепт @item.Directions.Medication">Отозвать рецепт</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        <section class="card">
+            <h2>Вложения</h2>
+            <ul class="file-list">
+                @foreach (var item in encounter.Attachments)
+                {
+                    <li><a class="inline-link" asp-page-handler="Attachment" asp-route-id="@Model.Id" asp-route-attachmentId="@item.Id" download><svg aria-hidden="true"><use href="/icons.svg#file"></use></svg>@item.Name</a></li>
+                }
+            </ul>
+            <form class="form-row" method="post" enctype="multipart/form-data" asp-page-handler="Upload" asp-route-id="@Model.Id">
+                <label>PDF, PNG или JPEG до 10 МиБ <input asp-for="Attachment" type="file" accept=".pdf,.png,.jpg,.jpeg" required /></label>
+                <button class="button">Загрузить файл</button>
+            </form>
+        </section>
+    }
+</div>

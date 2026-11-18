@@ -1,0 +1,53 @@
+@page
+@model AdminScheduleModel
+@{ ViewData["Title"] = "Расписание клиники"; }
+<header class="page-head"><div><h1>Расписание клиники</h1><p>Время слотов: @ClinicTime.ZoneId.</p></div><a class="button" href="#new-slot"><svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg>Добавить слот</a></header>
+<div asp-validation-summary="All" role="alert"></div>
+<div class="stack">
+    <form class="card form-row" method="get">
+        <label>Врач <select asp-for="Doctor"><option value="">Все врачи</option>
+        @foreach (var item in Model.Doctors) { <option value="@item.Id">@item.Name</option> }
+        </select></label>
+        <button class="button secondary">Показать слоты</button>
+    </form>
+    <section class="card">
+        <h2>Слоты расписания</h2>
+        @if (Model.Items.Count == 0) { <p class="empty">Слотов по этим параметрам нет.</p> }
+        <ul class="line-list">
+        @foreach (var item in Model.Items)
+        {
+            <li class="row">
+                <div><strong>@item.Doctor</strong><time class="subline">@ClinicTime.DateTimeLabel(item.Start)–@ClinicTime.Time(item.End)</time></div>
+                <div class="form-actions">
+                    <span class="pill @(item.IsOccupied || !item.IsOpen || item.Start <= ClinicTime.Now ? "neutral" : null)">@(item.IsOccupied ? "Есть запись" : item.Start <= ClinicTime.Now ? "Прошёл" : item.IsOpen ? "Открыт" : "Закрыт")</span>
+                    @if (!item.IsOccupied && item.Start > ClinicTime.Now)
+                    {
+                        <form method="post" asp-page-handler="Open">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="open" value="@(!item.IsOpen ? "true" : "false")" />
+                            <input asp-for="Doctor" id="filter-@item.Id" type="hidden" />
+                            <button class="button secondary small">@(item.IsOpen ? "Закрыть слот" : "Открыть слот")</button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+        </ul>
+    </section>
+    <section class="card" id="new-slot">
+        <h2>Новый слот</h2>
+        @if (Model.Doctors.Count == 0) { <p class="empty"><a asp-page="Doctors">Добавьте врача</a>, чтобы открыть расписание.</p> }
+        else
+        {
+            <form class="form-grid" method="post" asp-page-handler="Add">
+                <input asp-for="Doctor" id="doctor-current-filter" type="hidden" />
+                <label class="wide">Врач <select asp-for="SlotDoctor" required><option value="">Выберите врача</option>
+                    @foreach (var item in Model.Doctors) { <option value="@item.Id">@item.Name · @item.Specialty</option> }
+                </select></label>
+                <label>Начало <input asp-for="StartsAt" type="datetime-local" required /></label>
+                <label>Окончание <input asp-for="EndsAt" type="datetime-local" required /></label>
+                <div><button class="button">Сохранить слот</button></div>
+            </form>
+        }
+    </section>
+</div>

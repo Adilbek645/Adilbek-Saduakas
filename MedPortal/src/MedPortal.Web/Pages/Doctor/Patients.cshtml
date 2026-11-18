@@ -1,0 +1,16 @@
+@page
+@model DoctorPatientsModel
+@{ ViewData["Title"] = "Пациенты врача"; }
+<header class="page-head"><h1>Мои пациенты</h1></header>
+<section class="card">
+    @if (Model.Items.Count == 0) { <p class="empty">Пациенты появятся после записи на приём.</p> }
+    <ul class="line-list">
+    @foreach (var item in Model.Items)
+    {
+        <li class="row">
+            <div><strong>@item.Name</strong><span class="subline">Записей: <span class="nums">@item.VisitCount</span> · <time>@ClinicTime.DateTimeLabel(item.LastAppointment)</time></span></div>
+            <a class="inline-link" asp-page="Visit" asp-route-id="@item.LastAppointmentId">Открыть приём <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a>
+        </li>
+    }
+    </ul>
+</section>

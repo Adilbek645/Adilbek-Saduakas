@@ -1,0 +1,18 @@
+@page
+@model EmailHelpModel
+@{ ViewData["Title"] = Model.Confirm ? "Подтверждение почты" : "Восстановление пароля"; }
+@if (Model.Submitted)
+{
+    <h1>Проверьте почту</h1>
+    <p>Если для этого адреса доступно запрошенное действие, вы получите письмо со ссылкой.</p>
+}
+else
+{
+    <h1>@ViewData["Title"]</h1>
+    <form method="post" asp-route-confirm="@Model.Confirm.ToString().ToLowerInvariant()">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label>Электронная почта <input asp-for="Email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <button>Отправить письмо</button>
+    </form>
+}
+<p><a asp-page="Login">Вернуться ко входу</a></p>

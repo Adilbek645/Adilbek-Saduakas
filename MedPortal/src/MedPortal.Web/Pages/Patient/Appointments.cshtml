@@ -1,0 +1,29 @@
+@page
+@model PatientAppointmentsModel
+@{ ViewData["Title"] = "Мои приёмы"; }
+<header class="page-head"><h1>Мои приёмы</h1><a class="button" asp-page="Booking"><svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg>Записаться на приём</a></header>
+<div asp-validation-summary="All" role="alert"></div>
+<section class="card" aria-label="Список приёмов">
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">У вас ещё нет записей на приём.</p>
+    }
+    <ul class="line-list">
+        @foreach (var item in Model.Items)
+        {
+            <li class="row">
+                <div><div class="row-title">@item.Person</div><span class="subline">@item.Specialty · <time>@ClinicTime.DateTimeLabel(item.Start)</time></span></div>
+                <div class="form-actions">
+                    <span class="pill @(item.Status == AppointmentStatus.Booked ? null : "neutral")">@PortalLabels.Appointment(item.Status)</span>
+                    @if (item.Status == AppointmentStatus.Booked && item.Start > ClinicTime.Now)
+                    {
+                        <form method="post" asp-page-handler="Cancel">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button class="button secondary small" aria-label="Отменить приём @ClinicTime.DateTimeLabel(item.Start)">Отменить</button>
+                        </form>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</section>

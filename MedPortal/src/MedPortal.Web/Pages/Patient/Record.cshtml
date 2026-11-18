@@ -1,0 +1,46 @@
+@page
+@model RecordModel
+@{ ViewData["Title"] = "Медицинская карта"; }
+<header class="page-head"><h1>Медицинская карта</h1></header>
+<div class="stack">
+    @if (Model.Visits.Count == 0)
+    {
+        <section class="card"><p class="empty">Заключения появятся после завершённых приёмов.</p></section>
+    }
+    @foreach (var visit in Model.Visits)
+    {
+        <article class="card stack">
+            <header>
+                <h2>@visit.Appointment.Person</h2>
+                <p class="subline">@visit.Appointment.Specialty · <time>@ClinicTime.DateTimeLabel(visit.Appointment.Start)</time></p>
+            </header>
+            <div><h3 class="section-title">Заключение</h3><p class="pre-line">@visit.Note.Summary</p></div>
+            @if (visit.Note.Diagnoses.Count > 0)
+            {
+                <div>
+                    <h3 class="section-title">Диагнозы</h3>
+                    <ul>
+                    @foreach (var diagnosis in visit.Note.Diagnoses)
+                    {
+                        <li>@if (!string.IsNullOrWhiteSpace(diagnosis.Code)) { <code>@diagnosis.Code</code><text> · </text> } @diagnosis.Description</li>
+                    }
+                    </ul>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(visit.Note.CarePlan))
+            {
+                <div><h3 class="section-title">Назначения и наблюдение</h3><p class="pre-line">@visit.Note.CarePlan</p></div>
+            }
+            @if (visit.Attachments.Count > 0)
+            {
+                <div><h3 class="section-title">Вложения</h3>
+                <ul class="file-list">
+                    @foreach (var item in visit.Attachments)
+                    {
+                        <li><a class="inline-link" asp-page-handler="Attachment" asp-route-id="@item.Id" download><svg aria-hidden="true"><use href="/icons.svg#file"></use></svg>@item.Name</a></li>
+                    }
+                </ul></div>
+            }
+        </article>
+    }
+</div>

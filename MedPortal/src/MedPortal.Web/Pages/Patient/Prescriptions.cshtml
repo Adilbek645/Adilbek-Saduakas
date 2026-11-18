@@ -1,0 +1,14 @@
+@page
+@model PrescriptionsModel
+@{ ViewData["Title"] = "Рецепты"; }
+<header class="page-head"><h1>Рецепты</h1></header>
+<div class="grid-two">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="card"><p class="empty">Врач пока не выписал рецепты.</p></div>
+    }
+    @foreach (var item in Model.Items)
+    {
+        <partial name="_Prescription" model="@item" />
+    }
+</div>

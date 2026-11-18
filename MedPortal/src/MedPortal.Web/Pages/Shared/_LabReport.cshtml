@@ -1,0 +1,24 @@
+@model LabView
+<article class="card">
+    <header class="card-header">
+        <h2>@Model.Report.Name</h2>
+        <time class="muted" datetime="@Model.ReportedAt.ToString("O")">@ClinicTime.Date(Model.ReportedAt)</time>
+    </header>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Показатели анализа">
+        <table class="table">
+            <thead><tr><th scope="col">Показатель</th><th scope="col">Результат</th><th scope="col">Референс</th><th scope="col">Оценка</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Report.Readings)
+            {
+                var flag = item.GetFlag();
+                <tr>
+                    <th scope="row">@item.Name</th>
+                    <td class="metric">@PortalLabels.Number(item.Value) @item.Unit</td>
+                    <td class="metric">@PortalLabels.Bounds(item)</td>
+                    <td><span class="pill @(flag is ReferenceFlag.AboveRange or ReferenceFlag.BelowRange ? "warning" : "neutral")">@PortalLabels.Lab(flag)</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</article>

@@ -1,0 +1,26 @@
+@page
+@model AdminHomeModel
+@{ ViewData["Title"] = "Управление клиникой"; }
+<header class="page-head"><h1>Управление клиникой</h1><a class="button" asp-page="Schedule"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg>Управлять расписанием</a></header>
+<div class="metric-grid">
+    <section class="card">
+        <span class="card-icon"><svg aria-hidden="true"><use href="/icons.svg#users"></use></svg></span>
+        <p class="metric-value nums">@Model.Data.Accounts</p>
+        <h2>Аккаунты</h2><a class="inline-link" asp-page="Users">Пользователи</a>
+    </section>
+    <section class="card">
+        <span class="card-icon"><svg aria-hidden="true"><use href="/icons.svg#heart"></use></svg></span>
+        <p class="metric-value nums">@Model.Data.Doctors</p>
+        <h2>Врачи</h2><a class="inline-link" asp-page="Doctors">Открыть список</a>
+    </section>
+    <section class="card">
+        <span class="card-icon"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg></span>
+        <p class="metric-value nums">@Model.Data.UpcomingSlots</p>
+        <h2>Открытые слоты</h2><a class="inline-link" asp-page="Schedule">Расписание</a>
+    </section>
+    <section class="card">
+        <span class="card-icon"><svg aria-hidden="true"><use href="/icons.svg#shield"></use></svg></span>
+        <p class="metric-value nums">@Model.Data.AuditEvents</p>
+        <h2>События аудита</h2><a class="inline-link" asp-page="Audit">Открыть журнал</a>
+    </section>
+</div>

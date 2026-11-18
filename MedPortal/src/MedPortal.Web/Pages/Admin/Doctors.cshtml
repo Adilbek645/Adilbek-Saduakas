@@ -1,0 +1,37 @@
+@page
+@model AdminDoctorsModel
+@{ ViewData["Title"] = "Врачи"; }
+<header class="page-head"><h1>Врачи</h1><a class="button" href="#new-doctor"><svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg>Добавить врача</a></header>
+<div asp-validation-summary="All" role="alert"></div>
+<div class="stack">
+    <section class="card">
+        <h2>Доступность записи</h2>
+        @if (Model.Items.Count == 0) { <p class="empty">Врачи ещё не добавлены.</p> }
+        <ul class="line-list">
+        @foreach (var item in Model.Items)
+        {
+            <li class="row">
+                <div><strong>@item.Name</strong><span class="subline">@item.Specialty</span></div>
+                <div class="form-actions">
+                    <span class="pill @(item.IsBookable ? null : "neutral")">@(item.IsBookable ? "Запись открыта" : "Запись закрыта")</span>
+                    <form method="post" asp-page-handler="Bookable">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="bookable" value="@(!item.IsBookable ? "true" : "false")" />
+                        <button class="button secondary small">@(item.IsBookable ? "Закрыть запись" : "Открыть запись")</button>
+                    </form>
+                </div>
+            </li>
+        }
+        </ul>
+    </section>
+    <section class="card" id="new-doctor">
+        <h2>Аккаунт врача</h2>
+        <p class="muted">После создания врач подтверждает почту, задаёт пароль и подключает 2FA. После этого откройте запись.</p>
+        <form class="form-grid" method="post" asp-page-handler="Add">
+            <label>Имя в каталоге <input asp-for="Name" maxlength="160" required /></label>
+            <label>Специальность <input asp-for="Specialty" maxlength="120" required /></label>
+            <label>Электронная почта <input asp-for="Email" type="email" maxlength="254" required /></label>
+            <div class="form-row"><button class="button">Создать аккаунт</button></div>
+        </form>
+    </section>
+</div>

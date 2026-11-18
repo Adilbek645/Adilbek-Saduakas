@@ -1,0 +1,23 @@
+@page
+@model RegisterModel
+@{ ViewData["Title"] = "Регистрация пациента"; }
+@if (Model.Submitted)
+{
+    <h1>Проверьте почту</h1>
+    <p>Если для этого адреса требуется подтверждение, вы получите письмо со ссылкой.</p>
+    <p><a asp-page="EmailHelp" asp-route-confirm="true">Запросить письмо ещё раз</a></p>
+}
+else
+{
+    <h1>Регистрация пациента</h1>
+    <form method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label>Имя <input asp-for="Input.GivenName" autocomplete="given-name" maxlength="80" required /></label>
+        <label>Фамилия <input asp-for="Input.FamilyName" autocomplete="family-name" maxlength="80" required /></label>
+        <label>Электронная почта <input asp-for="Input.Email" type="email" autocomplete="email" maxlength="254" required /></label>
+        <label>Пароль <input asp-for="Input.Password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-hint" required /></label>
+        <small id="password-hint">От 12 до 128 символов</small>
+        <button>Создать аккаунт</button>
+    </form>
+}
+<p><a asp-page="Login">Войти</a></p>

@@ -1,0 +1,47 @@
+@page
+@model BookingModel
+@{ ViewData["Title"] = "Запись на приём"; }
+<header class="page-head"><div><h1>Запись на приём</h1><p>Выберите специальность, врача и свободное время.</p></div></header>
+<div class="stack">
+    <form class="card form-row" method="get">
+        <label>Специальность
+            <select asp-for="Specialty">
+                <option value="">Все специальности</option>
+                @foreach (var item in Model.Specialties) { <option value="@item.Id">@item.Name</option> }
+            </select>
+        </label>
+        <label>Врач
+            <select asp-for="Doctor">
+                <option value="">Все врачи</option>
+                @foreach (var item in Model.Doctors) { <option value="@item.Id">@item.Name</option> }
+            </select>
+        </label>
+        <button class="button secondary">Показать время</button>
+    </form>
+    <div asp-validation-summary="All" role="alert"></div>
+    <section class="card">
+        <h2>Свободное время</h2>
+        @if (Model.Slots.Count == 0)
+        {
+            <p class="empty">Свободных слотов по этим параметрам нет.</p>
+        }
+        else
+        {
+            <ul class="line-list">
+            @foreach (var slot in Model.Slots)
+            {
+                <li class="row">
+                    <div><strong><time datetime="@slot.Start.ToString("O")">@ClinicTime.DateTimeLabel(slot.Start)</time></strong>
+                    <span class="subline">@slot.Doctor · @slot.Specialty</span></div>
+                    <form method="post">
+                        <input type="hidden" name="slotId" value="@slot.Id" />
+                        <input asp-for="Specialty" type="hidden" id="specialty-@slot.Id" />
+                        <input asp-for="Doctor" type="hidden" id="doctor-@slot.Id" />
+                        <button class="button" aria-label="Записаться: @slot.Doctor, @ClinicTime.DateTimeLabel(slot.Start)">Записаться</button>
+                    </form>
+                </li>
+            }
+            </ul>
+        }
+    </section>
+</div>

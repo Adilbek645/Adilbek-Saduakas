@@ -1,0 +1,10 @@
+@page
+@model AccessDeniedModel
+@{ ViewData["Title"] = "Доступ ограничен"; }
+<h1>Доступ ограничен</h1>
+<p>Проверьте права вашей учётной записи и состояние двухфакторной защиты.</p>
+<p><a asp-page="/Index">Вернуться в аккаунт</a></p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-page="/Account/Logout"><button>Выйти</button></form>
+}

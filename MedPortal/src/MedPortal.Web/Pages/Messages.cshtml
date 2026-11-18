@@ -1,0 +1,63 @@
+@page
+@model MedPortal.Web.MessagesModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "Сообщения";
+}
+<header class="page-head"><h1>Сообщения</h1></header>
+<div asp-validation-summary="All" role="alert"></div>
+<div class="chat">
+    <section class="card">
+        <h2>Диалоги</h2>
+        @if (Model.Data.Threads.Count == 0) { <p class="empty">Диалогов пока нет.</p> }
+        <ul class="thread-list">
+        @foreach (var item in Model.Data.Threads)
+        {
+            <li><a asp-route-thread="@item.Id" aria-current="@(item.Id == Model.Thread ? "page" : null)">
+                <strong>@item.Person</strong>
+                @if (item.Unread && item.Id != Model.Thread) { <span class="small">Есть непрочитанные</span> }
+                else if (item.LastMessageAt is { } last) { <time class="muted small">@ClinicTime.DateTimeLabel(last)</time> }
+            </a></li>
+        }
+        </ul>
+        @if (Model.Data.Contacts.Count > 0)
+        {
+            <form class="form" method="post" asp-page-handler="Start">
+                <label>Новый диалог
+                    <select name="contactId" required>
+                        <option value="">Выберите собеседника</option>
+                        @foreach (var contact in Model.Data.Contacts) { <option value="@contact.Id">@contact.Name</option> }
+                    </select>
+                </label>
+                <button class="button secondary">Открыть диалог</button>
+            </form>
+        }
+    </section>
+    <section class="card">
+        @if (Model.Data.Active is { } thread)
+        {
+            <div class="card-header"><h2>@thread.Person</h2><a class="inline-link" asp-route-thread="@thread.Id">Обновить</a></div>
+            @if (Model.Data.Messages.Count == 0) { <p class="empty">В диалоге ещё нет сообщений.</p> }
+            <ol class="messages" aria-label="История переписки">
+            @foreach (var item in Model.Data.Messages)
+            {
+                <li class="bubble @(item.Mine ? "mine" : null)">
+                    <strong class="small">@(item.Mine ? "Вы" : thread.Person)</strong>
+                    <p>@item.Body</p>
+                    <time datetime="@item.SentAt.ToString("O")">@ClinicTime.DateTimeLabel(item.SentAt)</time>
+                </li>
+            }
+            </ol>
+            <form class="form" method="post" asp-page-handler="Send">
+                <input asp-for="Thread" type="hidden" />
+                <label>Сообщение <textarea asp-for="Body" rows="3" required maxlength="3000"></textarea></label>
+                <div><button class="button">Отправить</button></div>
+            </form>
+        }
+        else
+        {
+            <h2>Выберите диалог</h2>
+            <p class="empty">Новый диалог можно начать после записи на приём.</p>
+        }
+    </section>
+</div>

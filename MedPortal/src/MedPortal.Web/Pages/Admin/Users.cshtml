@@ -1,0 +1,44 @@
+@page
+@model AdminUsersModel
+@{ ViewData["Title"] = "Пользователи"; }
+<header class="page-head"><h1>Пользователи</h1></header>
+<div class="stack">
+    <form class="card form-row" method="get">
+        <label>Поиск по почте <input asp-for="Search" type="search" maxlength="254" /></label>
+        <button class="button secondary">Найти</button>
+    </form>
+    <div asp-validation-summary="All" role="alert"></div>
+    <section class="card">
+        @if (Model.Items.Count == 0) { <p class="empty">Пользователи не найдены.</p> }
+        else
+        {
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Список аккаунтов">
+                <table class="table">
+                    <thead><tr><th scope="col">Почта</th><th scope="col">Роль</th><th scope="col">Статус</th><th scope="col">2FA</th><th scope="col">Доступ</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <th scope="row">@item.Email</th>
+                            <td>@(item.Role == PortalRoles.Doctor ? "Врач" : item.Role == PortalRoles.Admin ? "Администратор" : "Пациент")</td>
+                            <td><span class="pill @(item.Suspended ? "warning" : !item.EmailConfirmed ? "neutral" : null)">@(item.Suspended ? "Приостановлен" : item.EmailConfirmed ? "Подтверждён" : "Почта не подтверждена")</span></td>
+                            <td>@(item.TwoFactor ? "Включена" : "Отключена")</td>
+                            <td>
+                                @if (item.Role != PortalRoles.Admin)
+                                {
+                                    <form method="post" asp-page-handler="Access">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="suspend" value="@(!item.Suspended ? "true" : "false")" />
+                                        <input asp-for="Search" id="filter-@item.Id" type="hidden" />
+                                        <button class="button secondary small" aria-label="@(item.Suspended ? "Восстановить" : "Приостановить") доступ для @item.Email">@(item.Suspended ? "Восстановить" : "Приостановить")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

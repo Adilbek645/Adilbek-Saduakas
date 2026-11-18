@@ -1,0 +1,14 @@
+@page
+@model LabsModel
+@{ ViewData["Title"] = "Результаты анализов"; }
+<header class="page-head"><h1>Результаты анализов</h1></header>
+<div class="stack">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="card"><p class="empty">Результаты появятся, когда врач их добавит.</p></div>
+    }
+    @foreach (var item in Model.Items)
+    {
+        <partial name="_LabReport" model="@item" />
+    }
+</div>

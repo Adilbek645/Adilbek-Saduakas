@@ -1,0 +1,48 @@
+@page
+@model DoctorHomeModel
+@{
+    ViewData["Title"] = "Кабинет врача";
+    var next = Model.Upcoming.FirstOrDefault();
+    var activeSlots = Model.Slots.Count(s => s.Start > ClinicTime.Now && s.IsOpen && !s.IsOccupied);
+}
+<header class="page-head"><h1>Приёмы врача</h1></header>
+<div class="stack">
+    <section class="hero">
+        <div>
+            <h2>@(next is null ? "Предстоящих записей нет" : "Ближайший приём")</h2>
+            @if (next is not null)
+            {
+                <p><strong>@next.Person</strong><span class="subline">@next.Specialty</span></p>
+                <a class="button" asp-page="Visit" asp-route-id="@next.Id">Открыть приём</a>
+            }
+            else
+            {
+                <p class="muted">Свободных слотов: <strong class="nums">@activeSlots</strong></p>
+                <a class="button" asp-page="Schedule">Открыть расписание</a>
+            }
+        </div>
+        @if (next is not null)
+        {
+            <div class="hero-date">
+                <svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg>
+                <time datetime="@next.Start.ToString("O")"><strong>@ClinicTime.Day(next.Start)</strong>@ClinicTime.Time(next.Start)–@ClinicTime.Time(next.End)</time>
+            </div>
+        }
+    </section>
+    <div class="grid-two">
+        <section class="card">
+            <div class="card-header"><h2>Расписание</h2><a class="inline-link" asp-page="Schedule">Все приёмы <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a></div>
+            <p>Свободных слотов в расписании: <strong class="nums">@activeSlots</strong></p>
+            <ul class="line-list">
+                @foreach (var item in Model.Upcoming.Skip(1))
+                {
+                    <li class="row"><a asp-page="Visit" asp-route-id="@item.Id">@item.Person</a><time>@ClinicTime.DateTimeLabel(item.Start)</time></li>
+                }
+            </ul>
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>Пациенты</h2><a class="inline-link" asp-page="Patients">Открыть список <svg aria-hidden="true"><use href="/icons.svg#arrow"></use></svg></a></div>
+            <p class="muted">Откройте приём пациента, чтобы сохранить заключение, результаты и рецепт.</p>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Учётная запись"; }
+<h1>Учётная запись</h1>
+<p>@Model.Email · @Model.RoleName</p>
+@if (Model.WorkspaceAuthorized)
+{
+    <p><a asp-page="@Model.WorkspacePage">Открыть рабочий раздел</a></p>
+}
+@if (Model.Staff && !Model.WorkspaceAuthorized)
+{
+    <p>Для доступа к рабочему разделу войдите с двухфакторной защитой.</p>
+}
+<p><a asp-page="/Account/SetupAuthenticator">@(Model.TwoFactorEnabled ? "Двухфакторная защита включена" : "Подключить двухфакторную защиту")</a></p>
+<form method="post" asp-page="/Account/Logout"><button>Выйти</button></form>

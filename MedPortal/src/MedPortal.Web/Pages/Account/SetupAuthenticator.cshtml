@@ -1,0 +1,41 @@
+@page
+@model SetupAuthenticatorModel
+@{ ViewData["Title"] = "Двухфакторная защита"; }
+@if (Model.RecoveryCodes is { } codes)
+{
+    <h1>Сохраните резервные коды</h1>
+    <p>Каждый код можно использовать один раз, если приложение недоступно. Список показан один раз.</p>
+    <ul>
+        @foreach (var code in codes)
+        {
+            <li><code>@code</code></li>
+        }
+    </ul>
+    <p><a asp-page="Login">Войти с 2FA</a></p>
+}
+else if (Model.Enabled)
+{
+    <h1>Двухфакторная защита включена</h1>
+    <p><a asp-page="/Index" asp-route-settings="true">Вернуться в аккаунт</a></p>
+}
+else
+{
+    <h1>Подключите двухфакторную защиту</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    @if (Model.Secret is { } secret)
+    {
+        <p>Добавьте в приложении-аутентификаторе запись MedPortal по ключу. Выберите код на основе времени.</p>
+        <p><code id="authenticator-secret">@secret</code></p>
+        <form method="post" asp-page-handler="Enable">
+            <label>Код из приложения <input asp-for="Code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></label>
+            <button>Подключить 2FA</button>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Begin">
+            <label>Текущий пароль <input asp-for="Password" type="password" autocomplete="current-password" maxlength="128" required /></label>
+            <button>Получить ключ настройки</button>
+        </form>
+    }
+}
